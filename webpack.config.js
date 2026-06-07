@@ -1,7 +1,6 @@
 const path = require("path");
-const CleanWebpackPlugin = require("clean-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const OptimizeCssAssetsPlugin = require("optimize-css-assets-webpack-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 
@@ -12,6 +11,7 @@ module.exports = {
   output: {
     path: path.join(__dirname, "dist"),
     filename: "[name].[contenthash].js",
+    clean: true,
   },
   module: {
     rules: [
@@ -21,23 +21,26 @@ module.exports = {
       },
       {
         test: /\.(png|jpg|gif|svg)$/,
-        loader: "file-loader",
-        options: {
-          name: "[name].[ext]",
+        type: "asset/resource",
+        generator: {
+          filename: "[name][ext]",
         },
       },
     ],
   },
+  optimization: {
+    minimizer: [`...`, new CssMinimizerPlugin()],
+  },
   plugins: [
-    new CleanWebpackPlugin("./dist"),
     new MiniCssExtractPlugin({
       filename: "[name].[contenthash].css",
     }),
-    new OptimizeCssAssetsPlugin(),
     new HtmlWebpackPlugin({
       template: "./index.html",
       favicon: "./favicon.ico",
     }),
-    new CopyWebpackPlugin(["./README.md"]),
+    new CopyWebpackPlugin({
+      patterns: [{ from: "./README.md" }],
+    }),
   ],
 };
